@@ -42,6 +42,7 @@ nse_brief_kit/
 │   ├── skills/research-brief/SKILL.md    skill: workflow + one-page template
 │   ├── data/   tickers.csv · cache/ · sample/ (raw API JSON)
 │   └── drafts/ · analysis/ · reviews/ · reports/
+├── slides/         Agentic_AI_Masterclass_Strathmore_GDSAI_2026.pptx (the masterclass deck)
 ├── requirements.txt · .python-version · railway.json · .env.example
 │
 │   laptop only (in .gitignore, so not on GitHub or Railway):
