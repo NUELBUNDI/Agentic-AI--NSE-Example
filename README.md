@@ -45,7 +45,7 @@ nse_brief_kit/
 ├── requirements.txt · .python-version · railway.json · .env.example
 │
 │   laptop only (in .gitignore, so not on GitHub or Railway):
-├── notebooks/      01_starter.ipynb (6 one-line TODOs) · 02_solution.ipynb
+├── notebooks/      02_solution.ipynb (the complete walk-through)
 ├── practicals/     practice notebooks
 ├── scripts/        warm_cache.py · probe_apis.py · build_notebooks.py (run from the kit root)
 ├── docs/FACILITATOR_NOTES.md   run-of-show, timings, troubleshooting
@@ -60,10 +60,11 @@ Copy `.env.example` to `.env` and fill it in. Never put keys in a notebook or co
 | `GOOGLE_API_KEY` | the model (`google_genai:gemini-3.5-flash`) |
 | `NSE_PRICE_TOKEN` | price API (**Bearer token**) |
 | `NSE_API_USER`, `NSE_API_PASSWORD` | news API (Basic auth) |
+| `NSE_PRICE_BASE_URL`, `NSE_NEWS_BASE_URL` | the two API addresses (not stored in the code) |
 | `PLAYGROUND_PASSWORD` | public server only: the password for the playground and API |
-| `NSE_USE_SAMPLE`, `NSE_CACHE_MAX_AGE_HOURS`, `NSE_PRICE_BASE_URL`, `NSE_MODEL` | optional, see `.env.example` |
+| `NSE_USE_SAMPLE`, `NSE_CACHE_MAX_AGE_HOURS`, `NSE_MODEL` | optional, see `.env.example` |
 
-No NSE credentials? Everything switches to the committed sample data: EQTY, SCOM, KCB, EABL and COOP. You can also force it with `nse.use_sample(True)` or `NSE_USE_SAMPLE=1`.
+No NSE credentials or API addresses? Everything switches to the committed sample data: EQTY, SCOM, KCB, EABL and COOP. You can also force it with `nse.use_sample(True)` or `NSE_USE_SAMPLE=1`.
 
 ## Run locally (VS Code or Jupyter)
 ```bash
@@ -73,7 +74,7 @@ pip install -r requirements.txt
 python -m ipykernel install --user --name nse-brief --display-name "NSE Brief (.venv)"
 copy .env.example .env                       # then fill it in
 ```
-Open `notebooks/01_starter.ipynb` and pick the **NSE Brief (.venv)** kernel (top right in VS Code). Run the cells in order.
+Open `notebooks/02_solution.ipynb` and pick the **NSE Brief (.venv)** kernel (top right in VS Code). Run the cells in order.
 
 ```bash
 python agent.py EQTY              # terminal version: approve / reject via input()
@@ -102,7 +103,7 @@ The GitHub repo holds only the app (see "What's where"); Railway builds it with 
 
 1. Push the kit folder to a **private** GitHub repo (`git status` should show no `.env`, notebooks, tests or docs).
 2. Railway → **New Project → Deploy from GitHub repo** → pick the repo.
-3. **Variables:** `PLAYGROUND_PASSWORD`, `GOOGLE_API_KEY`, `NSE_PRICE_TOKEN`, `NSE_API_USER`, `NSE_API_PASSWORD` (same values as `.env`).
+3. **Variables:** `PLAYGROUND_PASSWORD`, `GOOGLE_API_KEY`, `NSE_PRICE_TOKEN`, `NSE_API_USER`, `NSE_API_PASSWORD`, `NSE_PRICE_BASE_URL`, `NSE_NEWS_BASE_URL` (same values as `.env`).
 4. **Settings → Networking → Generate Domain**, open it, and log in with the password (any username).
 
 Without `PLAYGROUND_PASSWORD` the app refuses to serve on Railway, so your keys are never open to the internet. Keep one replica (briefs live in memory). Railway's disk resets on each deploy, so published reports don't survive a redeploy.

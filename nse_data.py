@@ -18,9 +18,6 @@ DATA = WORKSPACE / "data"
 CACHE = DATA / "cache"                       # copies of API answers we already downloaded
 SAMPLE = DATA / "sample"                     # offline snapshot shipped with the kit
 
-PRICE_BASE_URL = "https://example.com"
-NEWS_URL        = "https://example.com/nse/news/{code}"
-
 CACHE_MAX_AGE_HOURS = float(os.getenv("NSE_CACHE_MAX_AGE_HOURS") or "24")   # how long a cached copy stays "fresh"
 NEWS_MAX = 20                                # the news API rejects more than 20
 THIN_TURNOVER_KES = 5_000_000                # average daily turnover below this = hard to trade
@@ -65,10 +62,18 @@ def _news_auth() -> tuple[str, str] | None:
     return (user, password) if user and password else None
 
 
+def _base_url(name: str) -> str | None:
+    """An API address from .env (kept out of the code so it never lands on GitHub)."""
+    value = os.getenv(name)
+    return value.strip().rstrip("/") if value and value.strip() else None
+
+
 def mode() -> str:
     """Tell us where data will come from: 'api', or 'sample' (switched on, or no credentials)."""
     if USE_SAMPLE:
         return "sample"
+    if not (_base_url("NSE_PRICE_BASE_URL") and _base_url("NSE_NEWS_BASE_URL")):
+        return "sample (API addresses missing)"
     if _price_token() and _news_auth():
         return "api"
     return "sample (credentials missing)"
@@ -191,7 +196,9 @@ def fetch_prices(code: str) -> list[dict]:
     
     """Call the price API: the full daily price history for one ticker (one row per trading day)."""
     
-    base     = (os.getenv("NSE_PRICE_BASE_URL") or PRICE_BASE_URL).rstrip("/")
+    base     = _base_url("NSE_PRICE_BASE_URL")
+    if not base:
+        raise RuntimeError("Set NSE_PRICE_BASE_URL in .env (see .env.example).")
     response = requests.get(f"{base}/api/v1/nse/get_by_ticker", params={"code": code},
                             headers={"Authorization": f"Bearer {_price_token()}"}, timeout=20)
     
@@ -336,7 +343,10 @@ def stock_data(ticker: str) -> dict:
 # ---------------------------------------------------------------- news
 def fetch_news(code: str) -> dict:
     """Call the news API: the latest headlines for one ticker (username/password login)."""
-    response = requests.get(NEWS_URL.format(code=code), params={"limit": NEWS_MAX},
+    base = _base_url("NSE_NEWS_BASE_URL")
+    if not base:
+        raise RuntimeError("Set NSE_NEWS_BASE_URL in .env (see .env.example).")
+    response = requests.get(f"{base}/nse/news/{code}", params={"limit": NEWS_MAX},
                             auth=_news_auth(), timeout=20)
     if response.status_code == 404:        # the API has no feed for this ticker
         raise ValueError(response.json().get("detail", f"No news feed for {code}"))
@@ -363,6 +373,7 @@ def search_news(ticker: str, limit: int = 8) -> dict:
     company = payload.get("company", "")
 
     items, seen_urls = [], set()
+    
     for article in payload.get("results", []):
         url = (article.get("url") or "").split("?")[0].rstrip("/")   # ignore ?tracking=... bits
         if not url or url in seen_urls:                               # skip duplicates
